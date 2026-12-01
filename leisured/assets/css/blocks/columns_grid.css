@@ -1,0 +1,17 @@
+/* Layout: columns_grid — bundled into post-{ID}-{slug}.css only when a page uses this layout. */
+
+/*-------- Columns Grid ---------*/
+/* Variables are set inline by template-parts/flex-blocks/columns_grid.php.
+   Mobile < 992px · Tablet 992–1279px · Desktop ≥ 1280px. */
+.c-grid__items { display: grid; column-gap: var(--grid-col-gap, clamp(22px, 2vw, 32px)); row-gap: var(--grid-row-gap, clamp(22px, 2vw, 32px)); grid-template-columns: repeat(var(--cols-m, 1), minmax(0, 1fr)); }
+.c-grid--fit .c-grid__items { grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 280px), 100%), 1fr)); }
+@media (min-width: 992px) {
+  .c-grid--equal .c-grid__items { grid-template-columns: repeat(var(--cols-t, 2), minmax(0, 1fr)); }
+  .c-grid--custom .c-grid__items { grid-template-columns: var(--grid-tpl, 1fr); }
+}
+@media (min-width: 1280px) {
+  .c-grid--equal .c-grid__items { grid-template-columns: repeat(var(--cols-d, 3), minmax(0, 1fr)); }
+}
+/* Section classes: first / last column spans the full row. */
+.fr-100 .c-grid__col:first-child, .lr-100 .c-grid__col:last-child { grid-column: 1 / -1; }
+/*-------- Columns Grid Ends ---------*/

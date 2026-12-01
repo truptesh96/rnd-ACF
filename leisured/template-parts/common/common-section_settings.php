@@ -10,4 +10,7 @@
     $sec_classes .= $section_bg_fixed ? ' has-bg-fixed' : '';
     $sec_classes .= $section_bg_image ? ' has-bg' : '';
 
+    // Fade in on scroll: libs.js adds .in to .anim when it enters the viewport (style.css "Section fade in").
+    $sec_classes .= ' anim';
+
 ?>

@@ -1,0 +1,30 @@
+/* Layout: banner — bundled into post-{ID}-{slug}.css only when a page uses this layout. */
+
+.c-banner {
+  --btn-bg: #fff;
+  --btn-color: var(--clr-primary);
+  --btn-border-color: var(--clr-primary);
+  --btn-hover-bg: var(--clr-primary);
+  --btn-hover-color: #fff;
+  --btn-hover-border-color: var(--clr-primary);
+  --content-gapx: 32px;
+}
+
+body:has(.c-banner:first-child) .c-head {
+  position: fixed;
+}
+
+.c-banner__text {
+  min-height: calc(100svh - var(--head-offest, 132px));
+  --align: center;
+}
+
+.c-banner__media {
+  clip-path: inset(0 0 0 0);
+}
+
+.c-banner__media video {
+  position: fixed;
+  left: 0;
+  top: 0;
+}

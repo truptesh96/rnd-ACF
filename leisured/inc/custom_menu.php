@@ -61,7 +61,7 @@ function build_menu_tree(array $items) {
 /**
  * Render accessible menu
  *
- * Supports up to 5 menu levels.
+ * Supports up to 5 menu levels (limit with $args['max_levels']).
  *
  * Usage:
  *
@@ -72,12 +72,33 @@ function build_menu_tree(array $items) {
 function render_accessible_menu(
     array $items,
     $depth = 0,
-    $menu_prefix = 'c-nav'
+    $menu_prefix = 'c-nav',
+    array $args = []
 ) {
 
+    /**
+     * Optional args (defaults keep the original output):
+     *  - max_levels (int)    Deepest level rendered (1-5). Default 5.
+     *  - toggles    (bool)   Add a <button> after every parent link that opens its submenu
+     *                        (disclosure pattern; used by inc/site-navigation.php). When on,
+     *                        ARIA menu roles are left out because they promise arrow-key menus.
+     *  - submenu_id (string) Internal: id for this <ul> so its toggle can aria-control it.
+     */
+    $args = array_merge(
+        [
+            'max_levels' => 5,
+            'toggles'    => false,
+            'submenu_id' => '',
+        ],
+        $args
+    );
+
+    $max_levels = max(1, min(5, (int) $args['max_levels']));
+    $toggles    = (bool) $args['toggles'];
+
     // Level 5 = depth 4.
-    // Stop anything deeper than level 5.
-    if (empty($items) || $depth > 5) {
+    // Stop anything deeper than max_levels (5 at most).
+    if (empty($items) || $depth >= $max_levels) {
         return;
     }
 
@@ -98,13 +119,16 @@ function render_accessible_menu(
 
     echo '<ul class="' .
         esc_attr(implode(' ', $ul_classes)) .
-        '" role="' .
-        esc_attr($role) .
-        '">';
+        '"' .
+        ($args['submenu_id'] ? ' id="' . esc_attr($args['submenu_id']) . '"' : '') .
+        ($toggles ? '' : ' role="' . esc_attr($role) . '"') .
+        '>';
 
     foreach ($items as $item) {
 
-        $has_children = ! empty($item->children);
+        // Children only count when their level will actually be rendered.
+        $has_children = ! empty($item->children) && $level < $max_levels;
+        $submenu_id   = $has_children ? $menu_prefix . '-sub-' . (int) $item->ID : '';
 
         /**
          * WordPress custom classes
@@ -144,7 +168,7 @@ function render_accessible_menu(
 
         echo '<li class="' .
             esc_attr(implode(' ', $li_classes)) .
-            '" role="none">';
+            '"' . ($toggles ? '' : ' role="none"') . '>';
 
 
         /**
@@ -195,7 +219,8 @@ function render_accessible_menu(
 
         $aria_attributes = '';
 
-        if ($has_children) {
+        // With toggles the <button> carries aria-expanded; the link stays a plain link.
+        if ($has_children && ! $toggles) {
             $aria_attributes =
                 ' aria-haspopup="true"' .
                 ' aria-expanded="false"';
@@ -209,8 +234,8 @@ function render_accessible_menu(
          */
         echo '<a
             class="' . esc_attr(implode(' ', $link_classes)) . '"
-            href="' . esc_url($item->url) . '"
-            role="menuitem"' .
+            href="' . esc_url($item->url) . '"' .
+            ($toggles ? '' : ' role="menuitem"') .
             $target .
             $title .
             $rel .
@@ -229,7 +254,9 @@ function render_accessible_menu(
             esc_html($item->title) .
             '</span>';
 
-        echo '<span hidden class="hover-state ' .
+        // Visual duplicate for the hover animation — hidden from assistive tech
+        // (the global `span { display:inline-block }` overrides the hidden attribute).
+        echo '<span hidden aria-hidden="true" class="hover-state ' .
             esc_attr($menu_prefix) .
             '__label">' .
             esc_html($item->title) .
@@ -237,6 +264,27 @@ function render_accessible_menu(
 
 
         echo '</a>';
+
+
+        /**
+         * --------------------------------
+         * Submenu toggle (toggles mode)
+         * --------------------------------
+         */
+        if ($has_children && $toggles) {
+            $icon = function_exists('leisured_get_icon')
+                ? leisured_get_icon('chevron-down', $menu_prefix . '__toggle-icon')
+                : '';
+
+            echo '<button type="button" class="' . esc_attr($menu_prefix) . '__toggle"' .
+                ' aria-expanded="false" aria-controls="' . esc_attr($submenu_id) . '">' .
+                '<span class="u-sr-text">' .
+                /* translators: %s: menu item title. */
+                esc_html(sprintf(__('Show submenu for %s', 'leisured'), $item->title)) .
+                '</span>' .
+                $icon . // phpcs:ignore WordPress.Security.EscapeOutput -- built by leisured_get_icon().
+                '</button>';
+        }
 
 
         /**
@@ -295,11 +343,12 @@ function render_accessible_menu(
          *
          * Recursively render up to level 5.
          */
-        if ($has_children && $depth < 4) {
+        if ($has_children) {
             render_accessible_menu(
                 $item->children,
                 $depth + 1,
-                $menu_prefix
+                $menu_prefix,
+                array_merge($args, ['submenu_id' => $submenu_id])
             );
         }
 

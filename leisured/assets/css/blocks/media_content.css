@@ -1,0 +1,17 @@
+/* Layout: media_content — bundled into post-{ID}-{slug}.css only when a page uses this layout. */
+
+.c-imgContent {
+  --gapx: 32px;
+  --content-gapx: 18px;
+}
+
+@media (min-width: 1280px) {
+  .c-imgContent__wrap {
+    --contx: 50%;
+    --gapx: 28px;
+    --gapy: 28px;
+  }
+  .c-imgContent__wrap.media-right {
+    --direction: row-reverse;
+  }
+}

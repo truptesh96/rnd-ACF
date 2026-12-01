@@ -4,6 +4,7 @@
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<?php wp_head(); ?>
+	<noscript><style>.anim { opacity: 1; }</style></noscript>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
@@ -23,12 +24,14 @@
 			</div>
 		</a>
 
+		<?php leisured_desktop_menu(); // Customizer → Site Navigation → Enable desktop menu. ?>
+
 		<?php 
 			$register_link = get_field('register_link', 'option');
 			if($register_link) {
 				?>
-				<a href="<?php echo $register_link['url']; ?>" target="<?php echo $register_link['target']; ?>" class="c-register c-button">
-					<?php echo $register_link['title']; ?>
+				<a href="<?php echo esc_url( $register_link['url'] ); ?>" target="<?php echo esc_attr( $register_link['target'] ? $register_link['target'] : '_self' ); ?>" class="c-register c-button">
+					<span class="c-button__label"><?php echo esc_html( $register_link['title'] ); ?></span>
 				</a>
 			<?php
 			}
@@ -38,7 +41,8 @@
 </header>
 
 
-<nav class="c-nav" aria-label="Primary navigation" id="primary-menu" hidden >
+<?php // data-lenis-prevent: Lenis ignores wheel/touch here so the popup scrolls natively. ?>
+<nav class="c-nav" aria-label="Primary navigation" id="primary-menu" hidden data-lenis-prevent>
 		<div class="o-flex c-nav__wrap is-column just-center wrapper wrapper--pull-right">
 		<div class="c-nav__items">
 			<div class="c-flymenu">

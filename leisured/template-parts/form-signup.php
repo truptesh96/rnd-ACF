@@ -15,6 +15,6 @@
 		<input type="email" name="user_email" id="user_email" class="input" value="<?php echo esc_attr( wp_unslash( $_POST['user_email'] ?? '' ) ); ?>" size="20" />
 	</p>
 	<p class="signup-submit">
-		<input type="submit" name="wp-submit" class="button button-primary" value="<?php esc_attr_e( 'Register', 'leisured' ); ?>" />
+		<button type="submit" name="wp-submit" class="c-button"><?php echo leisured_button_inner( __( 'Register', 'leisured' ), 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 	</p>
 </form>

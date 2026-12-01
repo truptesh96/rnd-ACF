@@ -12,7 +12,15 @@ require_once LEISURED_THEME_DIR . '/inc/setup.php';
 require_once LEISURED_THEME_DIR . '/inc/enqueue.php';
 require_once LEISURED_THEME_DIR . '/inc/customizer.php';
 require_once LEISURED_THEME_DIR . '/inc/helpers.php';
- 
+require_once LEISURED_THEME_DIR . '/inc/template-functions.php'; // Blog / search / 404 / default page templates.
+require_once LEISURED_THEME_DIR . '/inc/site-navigation.php';   // Header menus: Customizer options, desktop menu, nav CSS/JS.
+require_once LEISURED_THEME_DIR . '/inc/acf-search.php';        // Search results also match ACF field values.
+
+// Per-post CSS (generator + front-end enqueue). Loaded for everyone: copies made by
+// WPML / duplicators / imports must regenerate too, and visitors need the enqueue.
+// Must load before custom_functions.php, which pulls in css-bulk-generation.php.
+require_once LEISURED_THEME_DIR . '/inc/css_generation_dev.php';
+
 
 /*----------------------------------------------------------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -27,34 +35,11 @@ if ( is_user_logged_in() ) {
 	require get_template_directory() . '/inc/acf-sync.php';
 }
 
-function enqueue_post_css() {
-	$upload_dir = wp_upload_dir(); 
-    $css_dir_url  = $upload_dir['baseurl']. '/css/';
-
-	if ( is_singular() ) {
-        global $post;
-        if ( $post ) {
-            $post_slug = $post->post_name;
-            $post_css  = "post-{$post_slug}.css";
-
-                wp_enqueue_style(
-                    "post-{$post_slug}",
-                    $css_dir_url . $post_css,
-                    [],
-                    false);
-            }
-	}
-}
-
-add_action( 'wp_enqueue_scripts', 'enqueue_post_css' );
- 
-if ( is_user_logged_in() ) {
-    
-	require get_template_directory() . '/inc/css_generation_dev.php';
-}
+// Per-post CSS enqueue lives in inc/css_generation_dev.php.
 
 
 add_filter('gform_disable_css', '__return_true');
+require_once LEISURED_THEME_DIR . '/inc/gravity-forms.php'; // GF buttons → <button class="c-button"> + span + SVG.
 add_filter('show_admin_bar', '__return_false');
 
 

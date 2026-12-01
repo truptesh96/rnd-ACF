@@ -20,7 +20,7 @@
 		</label>
 	</p>
 	<p class="login-submit">
-		<input type="submit" name="wp-submit" id="wp-submit" class="button button-primary" value="<?php esc_attr_e( 'Log In', 'leisured' ); ?>" />
+		<button type="submit" name="wp-submit" id="wp-submit" class="c-button"><?php echo leisured_button_inner( __( 'Log In', 'leisured' ), 'login' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 		<input type="hidden" name="redirect_to" value="<?php echo esc_url( home_url() ); ?>" />
 	</p>
 	<p class="login-links">

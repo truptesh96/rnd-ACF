@@ -1,0 +1,5 @@
+/* Layout: contact_us — bundled into post-{ID}-{slug}.css only when a page uses this layout. */
+
+.c-contact {
+  --gapx: 14px;
+}

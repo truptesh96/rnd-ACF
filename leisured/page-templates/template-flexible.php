@@ -2,6 +2,8 @@
 /**
  * Template Name: Flexible Content Template
  * 
+ * Password protection is enforced inside template-parts/content-flexible.php.
+ *
  * @package leisured
  */
 

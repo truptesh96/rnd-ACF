@@ -1,31 +1,39 @@
 <?php
+/**
+ * Archives — category, tag, author, date and custom post type archives.
+ *
+ * @package leisured
+ */
 
 get_header();
+
+if ( is_category() ) {
+	$eyebrow = __( 'Category', 'leisured' );
+} elseif ( is_tag() ) {
+	$eyebrow = __( 'Tag', 'leisured' );
+} elseif ( is_author() ) {
+	$eyebrow = __( 'Author', 'leisured' );
+} elseif ( is_date() ) {
+	$eyebrow = __( 'Archive', 'leisured' );
+} else {
+	$eyebrow = __( 'Browse', 'leisured' );
+}
 ?>
 
-<main id="main" class="c-main" role="main">
-	<?php if ( have_posts() ) : ?>
+<main id="main" class="c-main c-template c-template--archive" role="main">
+	<?php
+	get_template_part(
+		'template-parts/globals/page-hero',
+		null,
+		array(
+			'eyebrow'     => $eyebrow,
+			'title'       => get_the_archive_title(),
+			'description' => get_the_archive_description(),
+		)
+	);
 
-		<header class="page-header">
-			<?php
-			the_archive_title( '<h1 class="page-title">', '</h1>' );
-			the_archive_description( '<div class="archive-description">', '</div>' );
-			?>
-		</header>
-
-		<?php while ( have_posts() ) : the_post(); ?>
-
-			<?php get_template_part( 'template-parts/content', get_post_format() ); ?>
-
-		<?php endwhile; ?>
-
-		<?php the_posts_navigation(); ?>
-
-	<?php else : ?>
-
-		<?php get_template_part( 'template-parts/content', 'none' ); ?>
-
-	<?php endif; ?>
+	get_template_part( 'template-parts/blog/listing', null, array( 'filter' => is_category() ) );
+	?>
 </main>
 
 <?php

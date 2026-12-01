@@ -1,0 +1,11 @@
+/* Layout: faqs — bundled into post-{ID}-{slug}.css only when a page uses this layout. */
+
+/*----------- FAQs --------*/
+.c-faqs { --direction: column; --icn-size: 12px; --icn-thickness: 2px; --btn-hover-bg: transparent; --btn-hover-color: var(--clr-primary); }
+.c-faqs__question { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 22px 0; margin: 0; border: 0; 
+background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.c-faqs__answer { padding: 0 0 24px; display: none; }
+.c-faqs__question:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.c-faqs__question-icon { transition: transform 0.35s ease; }
+.c-faqs__question-icon.c-icn--plus--close { transform: rotate(45deg); }
+/*----------- FAQs Ends --------*/

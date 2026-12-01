@@ -7,8 +7,9 @@ var ScrollOut=function(){"use strict";function e(e,t,n){return e<t?t:n<e?n:e}fun
 // Lenis Init
   const lenis = new Lenis({
 	lerp:0.15, duration:1, smooth:true, smoothWheel:true, smoothTouch:false,
+	// Native scroll inside [data-lenis-prevent] (e.g. the site navigation popup #primary-menu).
 	prevent: (node) =>
-		node.closest('.c-flymenu')
+		node.closest('[data-lenis-prevent], .c-flymenu')
 	});
 
   window.lenis = lenis;
@@ -93,7 +94,7 @@ if (window.location.hash) {
 
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#"]');
-  if (!link) return;
+  if (!link || link.getAttribute('href').length < 2) return; // bare "#" (placeholder menu links) is not a selector
 
   const target = document.querySelector(link.getAttribute('href'));
   if (!target) return;
@@ -105,37 +106,7 @@ document.addEventListener('click', (e) => {
 (function () {
 	const body = document.querySelector("body");
 	const siteHeader = document.querySelector(".c-head");
-	const menuButton = document.querySelector('.c-menu-toggle');
-	const menuLabelEl = document.querySelector('.c-menu-toggle__label');
-	const siteNav = document.querySelector('#primary-menu');
-
-	if (!siteHeader) return;
-
-	function menuOpen() {
-		menuLabelEl.innerText = 'Close Menu';
-		menuButton.setAttribute('aria-label', 'Close Menu');
-		body.classList.add('no-scroll', 'menu-open');
-		menuButton.classList.add('is-opened');
-		siteNav.removeAttribute('hidden');
-		siteNav.classList.add('is-active');
-    lenis.stop();
-	}
-
-	function menuClose() {
-		menuLabelEl.innerText = 'Menu';
-		body.classList.remove('no-scroll', 'menu-open');
-		siteNav.setAttribute('hidden', '');
-		menuButton.classList.remove('is-opened');
-		siteNav.classList.remove('is-active');
-		menuButton.setAttribute('aria-label', 'Open Menu');
-		jQuery('.c-nav__submenu.is-open .c-nav__submenu-trigger--back').trigger('click');
-    lenis.start();
-  }
- 
-	// Main menu toggle
-	menuButton.addEventListener('click', () => {
-		(menuLabelEl.innerText === "Menu") ? menuOpen() : menuClose();
-	});
+	// Menu open/close (popup) lives in assets/js/site-navigation.js.
 
   // Header Color Switcher
 
@@ -489,114 +460,129 @@ document.addEventListener('DOMContentLoaded', () => {
 // Youtube/Vimeo/Video Iframes loading Ends
 
 /*-------------------------------------------------------- Popup JS ---------------------------------------------------*/
+/**
+ * Modal dialogs — <dialog class="c-dialog"> opened by any .dialog-open-trigger[aria-controls="id"].
+ *
+ * Markup:
+ *   <button type="button" class="dialog-open-trigger" aria-controls="my-dialog">Open</button>
+ *   <dialog id="my-dialog" class="c-dialog" aria-labelledby="my-dialog-title">
+ *     <div class="c-dialog__panel">
+ *       <h2 id="my-dialog-title">Title</h2> …
+ *       <button type="button" class="dialog-close-trigger">Close</button>
+ *     </div>
+ *   </dialog>
+ *
+ * Accessibility: showModal() + shared focus trap (assets/js/focus-trap.js) keep Tab/Shift+Tab
+ * inside the dialog and make the page inert; Escape, the close button and a backdrop click
+ * close it; focus returns to the trigger. Triggers get aria-haspopup="dialog" + aria-expanded.
+ * Scrolling: html.no-scroll locks the page and data-lenis-prevent lets the dialog scroll
+ * natively — lenis.stop()/start() are intentionally not used.
+ */
 (function () {
   const root = document.documentElement;
-  const focusableSelector = 'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, [contenteditable], [tabindex]:not([tabindex="-1"])';
+  const traps = new WeakMap();
+  const triggers = new WeakMap();
 
-  let lastFocused = null;
-  let activeDialog = null;
-
-  // Helper: prevent scroll and pause Lenis
-  const lockScroll = () => {
-    root.classList.add('no-scroll');
-    lenis.stop();
-  };
-
-  // Helper: restore scroll and resume Lenis
-  const unlockScroll = () => {
-    root.classList.remove('no-scroll');
-    lenis.start();
-  };
-
-  // Trap focus within dialog
-  function trapFocus(event) {
-    if (!activeDialog) return;
-    const focusables = Array.from(activeDialog.querySelectorAll(focusableSelector));
-    if (!focusables.length) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-
-    if (event.key === 'Tab') {
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+  // Prepare triggers and dialogs once.
+  document.querySelectorAll('.dialog-open-trigger[aria-controls]').forEach((trigger) => {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-expanded', 'false');
+  });
+  document.querySelectorAll('dialog.c-dialog').forEach((dialog) => {
+    dialog.setAttribute('data-lenis-prevent', '');
+    // Name the dialog from its first heading when no label was given.
+    if (!dialog.hasAttribute('aria-label') && !dialog.hasAttribute('aria-labelledby')) {
+      const heading = dialog.querySelector('h1, h2, h3, h4, h5, h6');
+      if (heading) {
+        if (!heading.id) heading.id = (dialog.id || 'dialog') + '-title';
+        dialog.setAttribute('aria-labelledby', heading.id);
       }
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      closeDialog(activeDialog);
     }
-  }
+  });
 
-  function openDialog(dialog) {
-    if (!(dialog instanceof HTMLDialogElement)) return;
+  function openDialog(dialog, trigger) {
+    if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
 
-    lastFocused = document.activeElement;
-    activeDialog = dialog;
+    triggers.set(dialog, trigger || document.activeElement);
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+
     dialog.showModal();
+    root.classList.add('no-scroll');
 
-    lockScroll();
-   
-    // Focus first focusable element
-    const firstFocusable = dialog.querySelector(focusableSelector);
-    (firstFocusable || dialog).focus();
-    
-    setTimeout(() => {
-      firstFocusable.focus();
-    }, 900);
+    const trap = window.leisuredFocusTrap
+      ? window.leisuredFocusTrap.create(dialog, {
+          onEscape: () => closeDialog(dialog),
+          returnFocus: triggers.get(dialog),
+        })
+      : null;
+    traps.set(dialog, trap);
+    if (trap) trap.activate();
 
-    document.addEventListener('keydown', trapFocus);
+    // Initial focus: [autofocus] → first focusable → the dialog itself.
+    const list = trap ? trap.focusables() : [];
+    const target = dialog.querySelector('[autofocus]') || list[0];
+    if (target) {
+      target.focus();
+    } else {
+      dialog.setAttribute('tabindex', '-1');
+      dialog.focus();
+    }
   }
 
   function closeDialog(dialog) {
     if (!(dialog instanceof HTMLDialogElement)) return;
-    
-    dialog.close();
-    unlockScroll();
-
-    // Restore focus
-    if (lastFocused) lastFocused.focus();
-
-    document.removeEventListener('keydown', trapFocus);
-    activeDialog = null;
+    if (dialog.open) dialog.close(); // fires 'close' → cleanup()
   }
 
-  // Open dialog on trigger click
+  // Runs however the dialog was closed (button, Escape, backdrop, <form method="dialog">, script).
+  function cleanup(dialog) {
+    if (!document.querySelector('dialog.c-dialog[open]')) root.classList.remove('no-scroll');
+    const trigger = triggers.get(dialog);
+    if (trigger && trigger.setAttribute) trigger.setAttribute('aria-expanded', 'false');
+    const trap = traps.get(dialog);
+    if (trap) trap.deactivate(); // returns focus to the trigger
+    traps.delete(dialog);
+  }
+
+  document.querySelectorAll('dialog.c-dialog').forEach((dialog) => {
+    dialog.addEventListener('close', () => cleanup(dialog));
+
+    // Native Escape ("cancel") — close through our path.
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeDialog(dialog);
+    });
+
+    // Backdrop click: the click lands on <dialog> itself, outside the panel.
+    dialog.addEventListener('click', (e) => {
+      const panel = dialog.querySelector('.c-dialog__panel');
+      if (panel ? !panel.contains(e.target) : e.target === dialog) closeDialog(dialog);
+    });
+  });
+
+  // Open on trigger click.
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('.dialog-open-trigger');
     if (!trigger) return;
-
-    const dialogId = trigger.getAttribute('aria-controls');
-    const dialog = document.getElementById(dialogId);
+    const dialog = document.getElementById(trigger.getAttribute('aria-controls'));
     if (dialog) {
       e.preventDefault();
-      openDialog(dialog);
+      openDialog(dialog, trigger);
     }
   });
 
-  // Close dialog on .dialog-close-trigger click
+  // Close on .dialog-close-trigger click.
   document.addEventListener('click', (e) => {
     const closeBtn = e.target.closest('.dialog-close-trigger');
     if (!closeBtn) return;
-
-    const dialog = closeBtn.closest('.c-dialog');
+    const dialog = closeBtn.closest('dialog.c-dialog');
     if (dialog) {
       e.preventDefault();
       closeDialog(dialog);
     }
   });
 
-  // Close when clicking backdrop
-  document.querySelectorAll('.c-dialog').forEach((dialog) => {
-    dialog.addEventListener('click', (e) => {
-      const panel = dialog.querySelector('.c-dialog__panel');
-      if (panel && !panel.contains(e.target)) {
-        closeDialog(dialog);
-      }
-    });
-  });
+  window.leisuredDialog = { open: openDialog, close: closeDialog };
 })();
 /*-------------------------------------------------------- Popup JS Ends ---------------------------------------------------*/
 
@@ -627,11 +613,13 @@ jQuery(function ($) {
 
             var $question = $item.find('.c-faqs__question').first();
             var $answer = $item.find('.c-faqs__answer').first();
+            var $icon = $item.find('.c-faqs__question-icon').first();
 
             /*
              * Update state
              */
             $item.addClass('is-open');
+            $icon.addClass('c-icn--plus--close');
 
             $question.attr('aria-expanded', 'true');
 
@@ -662,11 +650,13 @@ jQuery(function ($) {
 
             var $question = $item.find('.c-faqs__question').first();
             var $answer = $item.find('.c-faqs__answer').first();
+            var $icon = $item.find('.c-faqs__question-icon').first();
 
             /*
              * Update state
              */
             $item.removeClass('is-open');
+            $icon.removeClass('c-icn--plus--close');
 
             $question.attr('aria-expanded', 'false');
 
@@ -802,3 +792,18 @@ jQuery(function ($) {
 
 /*-------------- Accordion Ends --------------*/
 
+
+
+
+
+jQuery(function ($) {
+    const $backToTop = $('[data-back-to-top]');
+
+    if (!$backToTop.length) return;
+
+    lenis.on('scroll', ({ scroll }) => {
+        $backToTop.toggleClass('is-visible', scroll > 300);
+    });
+
+    $backToTop.on('click', () => lenis.scrollTo(0));
+});

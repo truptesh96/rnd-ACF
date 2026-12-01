@@ -1,0 +1,8 @@
+/* Layout: full_width_media — bundled into post-{ID}-{slug}.css only when a page uses this layout. */
+
+/*----------- Full Media --------*/
+.c-fullMedia {
+  --wrapperx: 100%;
+}
+
+/*----------- Full Media Ends --------*/

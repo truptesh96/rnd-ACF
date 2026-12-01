@@ -1,7 +1,6 @@
-<?php 
-    $menu_items = get_menu_items_by_identifier('site-menu');
-    if ($menu_items) {
-        $menu_tree = build_menu_tree($menu_items);
-        render_accessible_menu($menu_tree, 0, 'c-nav');
-    }
-?>
+<?php
+/**
+ * Mobile / popup menu (inside #primary-menu in header.php).
+ * Menu source, levels and toggles: inc/site-navigation.php.
+ */
+leisured_render_site_menu( 'c-nav' );
