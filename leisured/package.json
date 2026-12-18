@@ -1,0 +1,17 @@
+{
+  "name": "leisured",
+  "version": "1.0.0",
+  "private": true,
+  "description": "leisured theme build: SCSS -> style.css and bundled block CSS",
+  "scripts": {
+    "dev": "gulp",
+    "build": "gulp build",
+    "styles": "gulp styles",
+    "blocks": "gulp blocks"
+  },
+  "devDependencies": {
+    "gulp": "^5.0.0",
+    "gulp-sass": "^6.0.0",
+    "sass": "^1.80.0"
+  }
+}
