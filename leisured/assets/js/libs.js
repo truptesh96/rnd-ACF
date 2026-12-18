@@ -6,13 +6,15 @@ var ScrollOut=function(){"use strict";function e(e,t,n){return e<t?t:n<e?n:e}fun
 
 // Lenis Init
   const lenis = new Lenis({
-	lerp:0.15, duration:1, smooth:true, smoothWheel:true, smoothTouch:false,
+	lerp:0.075, wheelMultiplier:0.9, smoothWheel:true, syncTouch:false, // low lerp = long, soft glide into the final position
 	// Native scroll inside [data-lenis-prevent] (e.g. the site navigation popup #primary-menu).
 	prevent: (node) =>
 		node.closest('[data-lenis-prevent], .c-flymenu')
 	});
 
   window.lenis = lenis;
+  // Anchor / hash jumps: fixed-duration ease-out (expo) so they decelerate and settle softly.
+  const lenisAnchorEase = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
   function raf(time) {
     lenis.raf(time);
     requestAnimationFrame(raf);
@@ -87,7 +89,7 @@ if (window.location.hash) {
   const target = document.querySelector(window.location.hash);
   if (target) {
     setTimeout(() => {
-      lenis.scrollTo(target, { offset: - headOffset });
+      lenis.scrollTo(target, { offset: - headOffset, duration: 1.6, easing: lenisAnchorEase });
     }, 100);
   }
 }
@@ -99,7 +101,7 @@ document.addEventListener('click', (e) => {
   const target = document.querySelector(link.getAttribute('href'));
   if (!target) return;
   e.preventDefault();
-  lenis.scrollTo(target, { offset: - headOffset });
+  lenis.scrollTo(target, { offset: - headOffset, duration: 1.6, easing: lenisAnchorEase });
 });
 
 // Header JS 
