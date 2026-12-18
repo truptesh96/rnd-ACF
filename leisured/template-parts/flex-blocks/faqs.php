@@ -1,6 +1,6 @@
 <?php require(dirname(__DIR__) . '/common/common-section_settings.php'); ?>
 
-<?php $items = get_sub_field('items'); $faqs_style = get_sub_field('faqs_style'); $faqs_open_settings = get_sub_field('faqs_open_settings'); /* * Add FAQ classes */ if ($faqs_open_settings) { $sec_classes .= ' ' . $faqs_open_settings; } if ($faqs_style) { $sec_classes .= ' ' . $faqs_style; } /* * Section ID */ $section_id = $sec_id ? $sec_id : 'block' . get_row_index(); ?>
+<?php $items = get_sub_field('items'); $faqs_style = get_sub_field('faqs_style'); $faqs_open_settings = get_sub_field('faqs_open_settings'); /* * Normalise select/checkbox values (string, array of values, or value/label arrays) to a class string */ $faqs_to_classes = static function ($v) { if (!is_array($v)) { return is_scalar($v) ? (string) $v : ''; } $out = []; foreach ($v as $i) { $i = is_array($i) ? ($i['value'] ?? '') : $i; if (is_scalar($i) && $i !== '') { $out[] = (string) $i; } } return implode(' ', $out); }; $faqs_open_settings = $faqs_to_classes($faqs_open_settings); $faqs_style = $faqs_to_classes($faqs_style); /* * Add FAQ classes */ if ($faqs_open_settings) { $sec_classes .= ' ' . $faqs_open_settings; } if ($faqs_style) { $sec_classes .= ' ' . $faqs_style; } /* * Section ID */ $section_id = $sec_id ? $sec_id : 'block' . get_row_index(); ?>
 
 <section id="<?php echo esc_attr($section_id); ?>" class="o-flex c-block c-faqs <?php echo esc_attr(trim($sec_classes)); ?>  " >
     <?php

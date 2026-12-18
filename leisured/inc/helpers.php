@@ -8,13 +8,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Inline SVG icon (theme icon convention: inline SVG in PHP, colour = currentColor).
  *
- * Buttons: <a|button class="c-button"><span class="c-button__label">Text</span><?php echo leisured_get_icon( 'arrow-right' ); ?></a|button>
+ * Buttons: <a|button class="c-button"><span class="c-button__label">Text</span><?php echo leisured_button_icon( 'arrow-right' ); ?></a|button>
+ * (button icons are ALWAYS wrapped in <i class="c-button__icon"> — use leisured_button_icon(), not this directly.)
  *
  * @param string $name  Icon key.
- * @param string $class Class on the <svg>; default c-button__icon.
+ * @param string $class Extra class on the <svg>.
  * @return string SVG markup ('' for unknown keys).
  */
-function leisured_get_icon( $name, $class = 'c-button__icon' ) {
+function leisured_get_icon( $name, $class = '' ) {
 	$paths = array(
 		'arrow-right' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
 		'arrow-left'  => '<path d="M19 12H5M11 18l-6-6 6-6"/>',
@@ -31,11 +32,40 @@ function leisured_get_icon( $name, $class = 'c-button__icon' ) {
 		return '';
 	}
 	return sprintf(
-		'<svg class="%1$s c-icn-svg c-icn-svg--%2$s" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">%3$s</svg>',
-		esc_attr( $class ),
+		'<svg class="%1$sc-icn-svg c-icn-svg--%2$s" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">%3$s</svg>',
+		$class ? esc_attr( $class ) . ' ' : '',
 		esc_attr( $name ),
 		$paths[ $name ]
 	);
+}
+
+/**
+ * Button icon: the SVG always wrapped in <i class="c-button__icon"> (the circle), so label and icon
+ * are two flex children that centre vertically.
+ *
+ * @param string $name  Icon key.
+ * @param string $class Extra class(es) on the <i>.
+ * @return string '' for unknown keys.
+ */
+function leisured_button_icon( $name, $class = '' ) {
+	$svg = leisured_get_icon( $name );
+	if ( '' === $svg ) {
+		return '';
+	}
+	return '<i class="c-button__icon' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '" aria-hidden="true">' . $svg . '</i>';
+}
+
+/**
+ * Button label with the bottom-to-top roll hover: text + aria-hidden duplicate (same pattern as the
+ * nav's .hover-state). Pass a second class for context hooks (e.g. c-search-form__submit-label).
+ *
+ * @param string $label Visible text (escaped here).
+ * @param string $class Extra class(es) on the label span.
+ * @return string
+ */
+function leisured_button_label( $label, $class = '' ) {
+	$text = esc_html( $label );
+	return '<span class="c-button__label' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '"><span class="c-button__text">' . $text . '</span><span aria-hidden="true" class="c-button__text hover-state">' . $text . '</span></span>';
 }
 
 /**
@@ -47,7 +77,7 @@ function leisured_get_icon( $name, $class = 'c-button__icon' ) {
  * @return string
  */
 function leisured_button_inner( $label, $icon = '', $position = 'after' ) {
-	$text = '<span class="c-button__label">' . esc_html( $label ) . '</span>';
-	$svg  = $icon ? leisured_get_icon( $icon ) : '';
+	$text = leisured_button_label( $label );
+	$svg  = $icon ? leisured_button_icon( $icon ) : '';
 	return 'before' === $position ? $svg . $text : $text . $svg;
 }

@@ -85,11 +85,11 @@ function leisured_customize_register( WP_Customize_Manager $wp_customize ) {
 	);
 
 	$defaults = array(
-		'leisured_color_primary'   => '#1e73be',
-		'leisured_color_secondary' => '#d81159',
-		'leisured_color_accent'    => '#f5a623',
-		'leisured_color_background' => '#ffffff',
-		'leisured_color_text'      => '#333333',
+		'leisured_color_primary'   => '#2e2622',
+		'leisured_color_secondary' => '#7c8b78',
+		'leisured_color_accent'    => '#9a5a34',
+		'leisured_color_background' => '#fdfbf7',
+		'leisured_color_text'      => '#2b2420',
 	);
 
 	foreach ( $colors as $setting => $label ) {
@@ -130,11 +130,11 @@ function leisured_sanitize_checkbox( $checked ) {
  */
 function leisured_customizer_css() {
 	$colors = array(
-		'primary'    => get_theme_mod( 'leisured_color_primary', '#1e73be' ),
-		'secondary'  => get_theme_mod( 'leisured_color_secondary', '#d81159' ),
-		'accent'     => get_theme_mod( 'leisured_color_accent', '#f5a623' ),
-		'background' => get_theme_mod( 'leisured_color_background', '#ffffff' ),
-		'text'       => get_theme_mod( 'leisured_color_text', '#333333' ),
+		'primary'    => get_theme_mod( 'leisured_color_primary', '#2e2622' ),
+		'secondary'  => get_theme_mod( 'leisured_color_secondary', '#7c8b78' ),
+		'accent'     => get_theme_mod( 'leisured_color_accent', '#9a5a34' ),
+		'background' => get_theme_mod( 'leisured_color_background', '#fdfbf7' ),
+		'text'       => get_theme_mod( 'leisured_color_text', '#2b2420' ),
 	);
 
 	echo '<style id="leisured-customizer-css">';

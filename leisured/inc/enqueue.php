@@ -15,7 +15,9 @@ function leisured_enqueue_assets() {
 
 	// Enqueue styles
 	// Version = file mtime so browsers/CDNs pick up every edit (ver=false used the WP version and served stale CSS).
-	wp_enqueue_style( 'leisured-style', LEISURED_THEME_URI . '/style.css', array(), (string) filemtime( LEISURED_THEME_DIR . '/style.css' ) );
+	// Editorial Luxury fonts: Fraunces (headings) + Plus Jakarta Sans (body).
+	wp_enqueue_style( 'leisured-fonts', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Plus+Jakarta+Sans:wght@300..700&display=swap', array(), null );
+	wp_enqueue_style( 'leisured-style', LEISURED_THEME_URI . '/style.css', array( 'leisured-fonts' ), (string) filemtime( LEISURED_THEME_DIR . '/style.css' ) );
 
 }
 

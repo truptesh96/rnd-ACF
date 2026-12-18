@@ -49,7 +49,7 @@ if ( ! empty( $args['class'] ) ) {
 		<?php endif; ?>
 	</div>
 	<button type="submit" class="c-button c-search-form__submit">
-		<span class="c-button__label c-search-form__submit-label"><?php echo esc_html( $button ); ?></span>
-		<?php echo leisured_get_icon( 'arrow-right', 'c-button__icon c-search-form__submit-icon' ); ?>
+		<?php echo leisured_button_label( $button, 'c-search-form__submit-label' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<?php echo leisured_button_icon( 'arrow-right', 'c-search-form__submit-icon' ); ?>
 	</button>
 </form>

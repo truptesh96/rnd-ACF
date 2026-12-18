@@ -138,8 +138,13 @@
   .c-dnav__level { list-style: none; margin: 0; padding: 0; }
   .c-dnav__level--1 { display: flex; align-items: center; flex-wrap: wrap; column-gap: clamp(16px, 1.8vw, 40px); }
   .c-dnav__item { position: relative; display: flex; align-items: center; column-gap: 2px; }
-  .c-dnav__link { display: inline-flex; padding: 10px 0; color: inherit; text-decoration: none; white-space: nowrap; }
-  .c-dnav__link:hover, .c-dnav__link.is-active { text-decoration: underline; text-underline-offset: 6px; }
+  .c-dnav__link { position: relative; clip-path: inset(10px -6px); display: inline-flex; padding: 10px 0; color: inherit; text-decoration: none; white-space: nowrap; }
+  .c-dnav__link.is-active { text-decoration: underline; text-underline-offset: 6px; }
+  /* Bottom-to-top label roll (same .hover-state pattern as the popup menu) */
+  .c-dnav__label { display: block; transition: transform 0.6s var(--ease-spring); }
+  .c-dnav__link .hover-state { top: calc(100% - 10px); left: 0; width: 100%; opacity: 1; }
+  .c-dnav__link:hover .c-dnav__label, .c-dnav__link:focus-visible .c-dnav__label { transform: translateY(-100%); }
+  .c-dnav__link:hover .hover-state { opacity: 1; }
   .c-dnav__toggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
   .c-dnav__toggle:focus-visible { outline: 1px dashed currentColor; outline-offset: 2px; }
   .c-dnav__toggle-icon { width: 16px; height: 16px; transition: transform 0.3s ease; }
