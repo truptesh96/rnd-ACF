@@ -39,7 +39,7 @@ $video_id = 'video-' . wp_unique_id();
                 aria-label="Play video"
                 aria-controls="<?php echo esc_attr($video_id); ?>"
                 aria-pressed="false">
-                <span class="screen-reader-text">Play video</span>
+                <span class="u-sr-text">Play video</span>
                 <i class="c-video__icon"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="75" height="75" viewBox="0 0 75 75">
                   <defs>
                     <filter id="np_play_654294_000000" x="0" y="0" width="75" height="75" filterUnits="userSpaceOnUse">
