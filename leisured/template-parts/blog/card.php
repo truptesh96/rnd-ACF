@@ -19,6 +19,9 @@ $tag     = ( ! empty( $args['heading'] ) && in_array( $args['heading'], array( '
 
 $permalink = get_permalink();
 $category  = 'post' === get_post_type() ? leisured_primary_category() : null;
+if ( $category && is_category() && (int) get_queried_object_id() === (int) $category->term_id ) {
+	$category = null; // Already on this category's archive — the chip would only repeat the page title.
+}
 $type_obj  = get_post_type_object( get_post_type() );
 $has_thumb = has_post_thumbnail();
 $size      = 'featured' === $variant ? 'large' : 'medium_large';

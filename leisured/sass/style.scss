@@ -62,7 +62,7 @@ a:focus-visible { outline: var(--outline-width, 1px) dashed; outline-offset: var
 
 /*------------------------------------------ Default CSS --------------------------------------------------------*/
 
-header, footer, section, .c-block { padding: var(--pt, 40px) var(--px, clamp(2.25rem, -0.25rem + 2.5vw, 2.75rem)) var(--pb, 40px); color: var(--color); background: var(--bg-color); }
+header, footer, section, .c-block { padding: var(--pt, 40px) var(--px, clamp(1.25rem, -0.25rem + 2.25vw, 2.75rem)) var(--pb, 40px); color: var(--color); background: var(--bg-color); }
 section, .c-block { padding-top: var(--pt, var(--section-y)); padding-bottom: var(--pb, var(--section-y)); }
 .c-block.has-bg { position: relative; clip-path: inset(0 0 0 0); overflow: hidden; }
 .c-block.has-bg:before, .c-block.has-bg:after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; 
@@ -228,6 +228,9 @@ select:disabled:hover, input:disabled:hover { border-color: var(--field-border-c
 
 /*---------------- Gravity form reset ---------------*/
 
+
+.gform_validation_errors { display: none; }
+
 .gform_fields { display: flex; flex-wrap: wrap; row-gap: var(--form-gapx, 28px); column-gap: var(--form-gapy, 28px); }
 .ginput_complex { display: flex; align-items: center; column-gap: 8px; }
 .gfield_label { margin: 0 0 8px; display: block; }
@@ -243,6 +246,9 @@ select { width: 100%; }
 .gfield_list_groups { display: flex; flex-wrap: wrap; }
 .gchoice { display: inline-flex; align-items: center; column-gap: 8px; }
 .gfield { max-width: 100%; width: 100%; }
+
+.ginput_complex > span { width: 100%; }
+
 @include minmedia(768px) {
   .gfield--width-half, .gfield--width-third, .gfield--width-quarter { max-width: calc((100% - var(--form-gapy, 28px)) / 2); }
 }
@@ -254,9 +260,12 @@ select { width: 100%; }
 }
 
 /*---------------- Gravity form reset Ends ---------------*/
+:root {
+  --error-color : red;
+}
 
 .hide_summary { display: none; }
-.validation_message { color: var(--error-color, #f00); }
+.validation_message { color: var(--error-color); }
 .gfield_radio { display: flex; flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
 .c-content { max-width: var(--contx, 100%); --direction: column; --align: flex-start; --gapx: var(--content-gapx, 8px); width: 100%; }
 @include minmedia(1280px) {

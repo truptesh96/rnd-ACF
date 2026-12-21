@@ -135,7 +135,7 @@ function leisured_delete_post_css_files( $post_id, $keep = '' ) {
 /** Signature of the block CSS files — changes whenever one is edited, added or removed. */
 function leisured_blocks_css_signature() {
 	$parts = [];
-	foreach ( glob( leisured_blocks_css_dir() . '*.css' ) ?: [] as $file ) {
+	foreach ( glob( leisured_blocks_css_dir() . '*.css' ) ?: [] as $file ) { // includes *.min.css twins
 		$parts[] = basename( $file ) . ':' . filemtime( $file ) . ':' . filesize( $file );
 	}
 	return md5( implode( '|', $parts ) );
@@ -301,7 +301,7 @@ function generate_post_css_file( $post_id ) {
 	$css  = '';
 	$mode = leisured_post_css_mode();
 	foreach ( $mode === 'combined' ? array_keys( $layouts ) : [] as $layout ) {
-		$file = leisured_blocks_css_dir() . $layout . '.css';
+		$file = LEISURED_THEME_DIR . leisured_asset_rel( '/assets/css/blocks/' . $layout . '.css' );
 		if ( is_readable( $file ) ) {
 			$block = trim( (string) file_get_contents( $file ) );
 			if ( $block !== '' ) {
@@ -346,6 +346,8 @@ function generate_post_css_file( $post_id ) {
 		if ( file_put_contents( $path, $css ) === false ) {
 			return false;
 		}
+	} else {
+		touch( $path ); // Up to date, but mark it newer than its layout files.
 	}
 
 	// Removes files left behind by a previous slug.
@@ -429,12 +431,12 @@ add_action( 'wp_enqueue_scripts', function () {
 
 	// Separate mode: one stylesheet per used layout, straight from the theme.
 	if ( leisured_post_css_mode() === 'separate' ) {
-		$blocks_uri = LEISURED_THEME_URI . '/assets/css/blocks/';
 		foreach ( leisured_post_layouts( $post_id ) as $layout ) {
-			$file = leisured_blocks_css_dir() . $layout . '.css';
+			$rel  = leisured_asset_rel( '/assets/css/blocks/' . $layout . '.css' );
+			$file = LEISURED_THEME_DIR . $rel;
 			if ( is_readable( $file ) && filesize( $file ) > 0 ) {
 				$handle = 'leisured-block-' . $layout;
-				wp_enqueue_style( $handle, $blocks_uri . $layout . '.css', [ 'leisured-style' ], (string) filemtime( $file ) );
+				wp_enqueue_style( $handle, LEISURED_THEME_URI . $rel, [ 'leisured-style' ], (string) filemtime( $file ) );
 				$deps[] = $handle;
 			}
 		}
@@ -443,8 +445,21 @@ add_action( 'wp_enqueue_scripts', function () {
 	$filename = leisured_post_css_filename( $post_id );
 	$path     = leisured_post_css_dir() . $filename;
 
-	// First view of a post that was never generated (e.g. after a migration): build it now.
-	if ( ! file_exists( $path ) ) {
+	// Combined mode: rebuild when a layout file it bundles (the .min twin, once gulp built one) is newer.
+	$stale = false;
+	if ( file_exists( $path ) && leisured_post_css_mode() === 'combined' ) {
+		$built = filemtime( $path );
+		foreach ( leisured_post_layouts( $post_id ) as $layout ) {
+			$block = LEISURED_THEME_DIR . leisured_asset_rel( '/assets/css/blocks/' . $layout . '.css' );
+			if ( is_readable( $block ) && filemtime( $block ) > $built ) {
+				$stale = true;
+				break;
+			}
+		}
+	}
+
+	// First view of a post that was never generated (e.g. after a migration), or a stale bundle: build it now.
+	if ( $stale || ! file_exists( $path ) ) {
 		$filename = generate_post_css_file( $post_id );
 		$path     = $filename ? leisured_post_css_dir() . $filename : '';
 	}

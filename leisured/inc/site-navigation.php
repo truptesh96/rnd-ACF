@@ -148,8 +148,8 @@ add_filter(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		$css = '/assets/css/site-navigation.css';
-		$js  = '/assets/js/site-navigation.js';
+		$css = leisured_asset_rel( '/assets/css/site-navigation.css' );
+		$js  = leisured_asset_rel( '/assets/js/site-navigation.js' );
 
 		wp_enqueue_style( 'leisured-site-navigation', LEISURED_THEME_URI . $css, array( 'leisured-style' ), (string) filemtime( LEISURED_THEME_DIR . $css ) );
 		wp_enqueue_script( 'leisured-site-navigation', LEISURED_THEME_URI . $js, array( 'leisured-libs' ), (string) filemtime( LEISURED_THEME_DIR . $js ), true );

@@ -1,0 +1,22 @@
+{
+  "name": "leisured",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Leisured theme \u2014 Sass compilation (sass/style.scss \u2192 style.css)",
+  "scripts": {
+    "sass": "gulp sass",
+    "css": "gulp css",
+    "js": "gulp js",
+    "build": "gulp build",
+    "watch": "gulp watch"
+  },
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "gulp": "^5.0.1",
+    "gulp-cli": "^3.1.0",
+    "gulp-rename": "^2.1.0",
+    "gulp-sass": "^6.0.1",
+    "sass": "^1.109.0",
+    "terser": "^5.51.4"
+  }
+}

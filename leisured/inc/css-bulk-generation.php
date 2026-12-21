@@ -215,7 +215,7 @@ function leisured_render_page_css_settings() {
 
 	$dir    = leisured_post_css_dir();
 	$files  = glob( $dir . 'post-*.css' ) ?: [];
-	$blocks = glob( leisured_blocks_css_dir() . '*.css' ) ?: [];
+	$blocks = array_filter( glob( leisured_blocks_css_dir() . '*.css' ) ?: [], function ( $f ) { return substr( $f, -8 ) !== '.min.css'; } );
 	$stale  = get_option( LEISURED_CSS_SIG_OPTION ) !== leisured_blocks_css_signature();
 	?>
 	<div class="wrap">

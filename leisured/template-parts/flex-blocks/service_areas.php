@@ -91,7 +91,9 @@
                 <?php endif; ?>
 
                 <?php if ($cta) : ?>
-                    <p class="c-serviceAreas__cta"><?php echo wp_kses_post($cta); ?></p>
+                    <a href="<?php echo esc_url($cta['url']); ?>" class="c-btn c-serviceAreas__cta" target="<?php echo esc_attr(!empty($cta['target']) ? $cta['target'] : '_self'); ?>"<?php echo (!empty($cta['target']) && $cta['target'] === '_blank') ? ' rel="noopener"' : ''; ?>>
+                        <?php echo ($cta['title'] ?: $cta['url']); ?>
+                    </a>
                 <?php endif; ?>
             </div>
         </div>

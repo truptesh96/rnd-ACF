@@ -113,7 +113,7 @@ a:focus-visible {
 
 /*------------------------------------------ Default CSS --------------------------------------------------------*/
 header, footer, section, .c-block {
-  padding: var(--pt, 40px) var(--px, clamp(2.25rem, -0.25rem + 2.5vw, 2.75rem)) var(--pb, 40px);
+  padding: var(--pt, 40px) var(--px, clamp(1.25rem, -0.25rem + 2.25vw, 2.75rem)) var(--pb, 40px);
   color: var(--color);
   background: var(--bg-color);
 }
@@ -767,6 +767,10 @@ select:disabled:hover, input:disabled:hover {
 }
 /*-------- Interactive States Ends -----------*/
 /*---------------- Gravity form reset ---------------*/
+.gform_validation_errors {
+  display: none;
+}
+
 .gform_fields {
   display: flex;
   flex-wrap: wrap;
@@ -856,6 +860,10 @@ select {
   width: 100%;
 }
 
+.ginput_complex > span {
+  width: 100%;
+}
+
 @media (min-width: 768px) {
   .gfield--width-half, .gfield--width-third, .gfield--width-quarter {
     max-width: calc((100% - var(--form-gapy, 28px)) / 2);
@@ -872,12 +880,16 @@ select {
   }
 }
 /*---------------- Gravity form reset Ends ---------------*/
+:root {
+  --error-color: red;
+}
+
 .hide_summary {
   display: none;
 }
 
 .validation_message {
-  color: var(--error-color, #f00);
+  color: var(--error-color);
 }
 
 .gfield_radio {

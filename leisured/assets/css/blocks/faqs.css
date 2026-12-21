@@ -2,10 +2,20 @@
 
 /*----------- FAQs --------*/
 .c-faqs { --direction: column; --icn-size: 12px; --icn-thickness: 2px; --btn-hover-bg: transparent; --btn-hover-color: var(--clr-primary); }
-.c-faqs__question { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 22px 0; margin: 0; border: 0; 
-background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+
+
+.c-faqs__question { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 22px 0; margin: 0; 
+border: 1px color-mix(in srgb, currentColor 54%, transparent) solid; border-radius: 0; transition: transform 0.35s ease;
+background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; border-width: var(--faq-border-width, 1px 0  0 ); }
+
+.c-faqs__wrap { --gapx: 44px; }
+.c-faqs__items { --gapx: 0; }
+
+.c-faqs__question:active { transform: scale(1); }
+
 .c-faqs__answer { padding: 0 0 24px; display: none; }
 .c-faqs__question:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .c-faqs__question-icon { transition: transform 0.35s ease; }
 .c-faqs__question-icon.c-icn--plus--close { transform: rotate(45deg); }
+.c-faqs img { width: auto; }
 /*----------- FAQs Ends --------*/

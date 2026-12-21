@@ -19,7 +19,7 @@ $filter   = ! empty( $args['filter'] );
 
 		<?php
 		if ( $filter ) :
-			$cats = get_categories( array( 'hide_empty' => true, 'number' => 12, 'orderby' => 'count', 'order' => 'DESC' ) );
+			$cats = array_slice( array_filter( get_categories( array( 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) ), function ( $c ) { return ! leisured_is_uncategorized( $c ); } ), 0, 12 );
 			if ( count( $cats ) > 1 ) :
 				$current = is_category() ? get_queried_object_id() : 0;
 				?>

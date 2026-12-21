@@ -55,7 +55,7 @@ function leisured_enqueue_template_styles() {
 	if ( ! leisured_is_default_template_view() ) {
 		return;
 	}
-	$rel  = '/assets/css/templates.css';
+	$rel  = leisured_asset_rel( '/assets/css/templates.css' );
 	$path = LEISURED_THEME_DIR . $rel;
 	if ( file_exists( $path ) ) {
 		wp_enqueue_style( 'leisured-templates', LEISURED_THEME_URI . $rel, array( 'leisured-style' ), (string) filemtime( $path ) );
@@ -132,7 +132,21 @@ function leisured_reading_time( $post_id = null ) {
 }
 
 /**
- * Primary category (Yoast/RankMath primary if present, else first).
+ * Is this the default "Uncategorized" category? Never shown in category listings.
+ *
+ * @param WP_Term|int $term Term or term ID.
+ * @return bool
+ */
+function leisured_is_uncategorized( $term ) {
+	$term = get_term( $term, 'category' );
+	if ( ! $term || is_wp_error( $term ) ) {
+		return false;
+	}
+	return 'uncategorized' === $term->slug || (int) get_option( 'default_category' ) === (int) $term->term_id;
+}
+
+/**
+ * Primary category (Yoast/RankMath primary if present, else first), never Uncategorized.
  *
  * @param int|null $post_id Post ID.
  * @return WP_Term|null
@@ -145,12 +159,16 @@ function leisured_primary_category( $post_id = null ) {
 	}
 	if ( $primary ) {
 		$term = get_term( (int) $primary, 'category' );
-		if ( $term && ! is_wp_error( $term ) ) {
+		if ( $term && ! is_wp_error( $term ) && ! leisured_is_uncategorized( $term ) ) {
 			return $term;
 		}
 	}
-	$cats = get_the_category( $post_id );
-	return $cats ? $cats[0] : null;
+	foreach ( get_the_category( $post_id ) as $cat ) {
+		if ( ! leisured_is_uncategorized( $cat ) ) {
+			return $cat;
+		}
+	}
+	return null;
 }
 
 /**
